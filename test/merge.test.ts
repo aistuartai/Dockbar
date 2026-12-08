@@ -126,6 +126,14 @@ test("font family and weight are read as text", () => {
   });
 });
 
+test("safe_area is avoid, fill or ignore, anything else is dropped with a warning", () => {
+  assert.equal(sanitiseLayer({ safe_area: "fill" }).safe_area, "fill");
+  assert.equal(sanitiseLayer({ safe_area: "ignore" }).safe_area, "ignore");
+  const warnings: string[] = [];
+  assert.equal(sanitiseLayer({ safe_area: "cover" }, (m) => warnings.push(m)).safe_area, undefined);
+  assert.match(warnings.join(), /safe_area must be one of avoid, fill, ignore/);
+});
+
 test("reserve_space is a yes/no setting", () => {
   assert.equal(sanitiseLayer({ reserve_space: true }).reserve_space, true);
   assert.equal(sanitiseLayer({ reserve_space: "false" }).reserve_space, false);

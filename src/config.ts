@@ -92,6 +92,11 @@ export type ActiveIndicator = "fill" | "line" | "pill" | "dot" | "glow";
 export const ACTIVE_INDICATORS: ActiveIndicator[] = ["fill", "line", "pill", "dot", "glow"];
 export type HoverEffect = "brighten" | "lift" | "grow" | "glow" | "none";
 export const HOVER_EFFECTS: HoverEffect[] = ["brighten", "lift", "grow", "glow", "none"];
+/** The device's safe area along the bar's edge (a camera cutout, status bar or gesture bar):
+ * "avoid" starts the bar past it, "fill" runs the bar's background through it to the screen edge,
+ * "ignore" puts the bar and its buttons at the screen edge, over it. */
+export type SafeArea = "avoid" | "fill" | "ignore";
+export const SAFE_AREAS: SafeArea[] = ["avoid", "fill", "ignore"];
 
 export interface DockbarButton extends ButtonStyle {
   /** Stable id, so user and device overrides survive the shared list changing. */
@@ -162,6 +167,9 @@ export interface Settings {
   gap: number;
   /** Gap in px between the bar and the screen edge it sits on, for a phone navigation bar the app does not report. */
   edge_offset: number;
+  /** "avoid" leaves the device's safe area on the bar's edge empty, "fill" covers it with the bar's background,
+   * "ignore" puts the whole bar at the screen edge, over it. */
+  safe_area: SafeArea;
   /** Preferred button length along the bar in px; null gives square buttons. */
   button_length: number | null;
   /** Buttons shrink to fit the screen down to this length, then the bar scrolls. */
@@ -190,6 +198,8 @@ export interface Settings {
   seen_panels: string[];
   /** Raw CSS injected into the bar's shadow root. */
   style: string;
+  /** Shows a box of layout details on screen, for bug reports. Best set at This device. */
+  show_diagnostics: boolean;
 }
 export type SettingKey = keyof Settings;
 
@@ -225,6 +235,7 @@ export const SETTING_KEYS: SettingKey[] = [
   "padding",
   "gap",
   "edge_offset",
+  "safe_area",
   "button_length",
   "button_min_length",
   "background",
@@ -243,6 +254,7 @@ export const SETTING_KEYS: SettingKey[] = [
   "auto_add_dashboards",
   "seen_panels",
   "style",
+  "show_diagnostics",
 ];
 
 export interface DockbarConfig extends Settings {
@@ -282,6 +294,7 @@ export const DEFAULT_SETTINGS: Settings = {
   padding: 8,
   gap: 8,
   edge_offset: 0,
+  safe_area: "avoid",
   button_length: null,
   button_min_length: 52,
   background: "var(--sidebar-background-color, var(--card-background-color))",
@@ -310,6 +323,7 @@ export const DEFAULT_SETTINGS: Settings = {
   auto_add_dashboards: false,
   seen_panels: [],
   style: "",
+  show_diagnostics: false,
 };
 
 // ---------------------------------------------------------------------------
@@ -514,7 +528,7 @@ export function sanitiseLayer(raw: unknown, warn: Warn = () => {}): Layer {
     const v = raw.background_opacity === null ? null : num(raw.background_opacity, "background_opacity", warn);
     set("background_opacity", v === null || v === undefined ? v : Math.min(100, v));
   }
-  for (const key of ["hide_sidebar", "hide_header", "reserve_space", "show_names", "auto_add_dashboards"] as const) {
+  for (const key of ["hide_sidebar", "hide_header", "reserve_space", "show_names", "auto_add_dashboards", "show_diagnostics"] as const) {
     if (raw[key] === undefined) continue;
     if (typeof raw[key] === "boolean") set(key, raw[key]);
     else if (raw[key] === "true" || raw[key] === "false") set(key, raw[key] === "true");
@@ -523,6 +537,10 @@ export function sanitiseLayer(raw: unknown, warn: Warn = () => {}): Layer {
   if (raw.active_indicator !== undefined) {
     if (ACTIVE_INDICATORS.includes(raw.active_indicator as ActiveIndicator)) set("active_indicator", raw.active_indicator as ActiveIndicator);
     else warn(`active_indicator must be one of ${ACTIVE_INDICATORS.join(", ")}`);
+  }
+  if (raw.safe_area !== undefined) {
+    if (SAFE_AREAS.includes(raw.safe_area as SafeArea)) set("safe_area", raw.safe_area as SafeArea);
+    else warn(`safe_area must be one of ${SAFE_AREAS.join(", ")}`);
   }
   if (raw.hover_effect !== undefined) {
     if (HOVER_EFFECTS.includes(raw.hover_effect as HoverEffect)) set("hover_effect", raw.hover_effect as HoverEffect);

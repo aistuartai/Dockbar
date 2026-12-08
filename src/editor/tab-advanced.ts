@@ -5,7 +5,7 @@ import { sanitiseLayer, type Layer } from "../config.ts";
 import { merge } from "../merge.ts";
 import { groupOrder } from "../sections.ts";
 import { SCOPES } from "./constants.ts";
-import { field } from "./fields.ts";
+import { field, toggle } from "./fields.ts";
 import type { DockbarEditor } from "./editor.ts";
 
 export function yamlFromWorking(ed: DockbarEditor) {
@@ -73,6 +73,15 @@ export function renderAdvanced(ed: DockbarEditor) {
           @change=${(e: Event) => ed.set("style", (e.target as HTMLTextAreaElement).value)}
         ></textarea>`,
         "Parts you can target: bar, button, active, alert, badge, state, children, footer",
+      )}
+    </section>
+    <section>
+      <h3>Diagnostics</h3>
+      ${toggle(
+        ed,
+        "Show diagnostics on screen",
+        "show_diagnostics",
+        'Layout details to screenshot for a bug report. Turn it on under "This device" so only this screen shows it',
       )}
     </section>
   `;

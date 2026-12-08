@@ -6,6 +6,7 @@ import { PRESETS, applyPreset, captureLook, savedPreset } from "../presets.ts";
 import { FOOTER_LABELS, INDICATOR_LABELS, HOVER_LABELS, SHADOW_CHOICES } from "./constants.ts";
 import { text, number, toggle, select, range, colour, styleFields, choice } from "./fields.ts";
 import type { DockbarEditor } from "./editor.ts";
+import { askConfirm, askText } from "../dialog.ts";
 
 export function addHideOn(ed: DockbarEditor, raw: string) {
   const text = raw.trim();
@@ -61,24 +62,41 @@ export function renderGeneral(ed: DockbarEditor) {
       <h3>Layout</h3>
       <div class="grid">
         ${select(ed, "Position", "position", positions)}
+        ${number(ed, "Bar thickness", "size", "px")} ${number(ed, "Padding", "padding", "px")}
+        ${number(ed, "Gap", "gap", "px")}
+        ${number(ed, "Button length", "button_length", "px, blank = square")}
+        ${number(ed, "Smallest button", "button_min_length", "px, then the bar scrolls")}
+      </div>
+    </section>
+    <section>
+      <h3>Phones and screen edges <span class="hint">best set under "This device"</span></h3>
+      <div class="grid">
         ${select(ed, "On phones", "mobile_position", [["none", "Same as position"], ...positions, ["hidden", "Hidden"]])}
-        ${number(ed, "Phone width below", "mobile_breakpoint", "px")}
+        ${number(ed, "Phone width below", "mobile_breakpoint", "px, a phone turned sideways is often wider")}
         ${ed.working.mobile_position === "hidden"
           ? nothing
           : number(ed, "Phone bar thickness", "mobile_size", "px, blank = same as Bar thickness")}
-        ${number(ed, "Bar thickness", "size", "px")} ${number(ed, "Padding", "padding", "px")}
-        ${number(ed, "Gap", "gap", "px")} ${number(ed, "Edge offset", "edge_offset", "px, lifts the bar off the screen edge")}
-        ${number(ed, "Button length", "button_length", "px, blank = square")}
-        ${number(ed, "Smallest button", "button_min_length", "px, then the bar scrolls")}
+        ${choice(
+          ed,
+          "Camera and system bars",
+          "safe_area",
+          [
+            ["avoid", "Leave a gap"],
+            ["fill", "Fill the gap with the bar"],
+            ["ignore", "Bar at the screen edge"],
+          ],
+          "A camera cutout, status bar or gesture bar on the bar's edge. At the screen edge, the camera can sit over a button",
+        )}
+        ${number(ed, "Edge offset", "edge_offset", "px, lifts the bar off the screen edge")}
+        ${[ed.working.position, ed.working.mobile_position].some(isHorizontal)
+          ? toggle(ed, "Page ends at the bar", "reserve_space", "The page no longer scrolls under a top or bottom bar")
+          : nothing}
       </div>
     </section>
     <section>
       <h3>Home Assistant</h3>
       <div class="grid">
         ${toggle(ed, "Hide HA sidebar", "hide_sidebar", "The Menu button still opens it")}
-        ${[ed.working.position, ed.working.mobile_position].some(isHorizontal)
-          ? toggle(ed, "Page ends at the bar", "reserve_space", "The page no longer scrolls under a top or bottom bar")
-          : nothing}
         ${toggle(ed, "Hide dashboard header", "hide_header", "Comes back when editing a dashboard")}
         ${toggle(ed, "Show button names", "show_names")}
         ${ed.scope === "shared"
@@ -149,16 +167,16 @@ export function applySaved(ed: DockbarEditor, name: string) {
   ed.changed();
 }
 
-export function saveLook(ed: DockbarEditor) {
-  const name = prompt("Name for this look", "My look")?.trim().slice(0, 40);
+export async function saveLook(ed: DockbarEditor) {
+  const name = (await askText("Name for this look", "My look", { confirm: "Save", maxLength: 40 }))?.trim().slice(0, 40);
   if (!name) return;
-  if (name in ed.working.custom_presets && !confirm(`Replace the saved look "${name}"?`)) return;
+  if (name in ed.working.custom_presets && !(await askConfirm(`Replace the saved look "${name}"?`, { confirm: "Replace" }))) return;
   ed.working.custom_presets = { ...ed.working.custom_presets, [name]: captureLook(ed.working) };
   ed.changed();
 }
 
-export function deleteLook(ed: DockbarEditor, name: string) {
-  if (!confirm(`Delete the saved look "${name}"?`)) return;
+export async function deleteLook(ed: DockbarEditor, name: string) {
+  if (!(await askConfirm(`Delete the saved look "${name}"?`, { confirm: "Delete", danger: true }))) return;
   const { [name]: _, ...rest } = ed.working.custom_presets;
   ed.working.custom_presets = rest;
   ed.changed();

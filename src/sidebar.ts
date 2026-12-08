@@ -1,7 +1,7 @@
 // Builds a first-run button list that mirrors Home Assistant's own sidebar.
 // Kept free of DOM and HA access so it can be tested; ha.ts supplies the inputs.
 import type { DockbarButton } from "./config.ts";
-import { slug, uniqueId } from "./config.ts";
+import { uniqueId } from "./config.ts";
 import { firstSegment } from "./match.ts";
 
 export interface SidebarPanel {
@@ -120,13 +120,7 @@ export function buttonsForNewDashboards(
 /** HA's sidebar as Dockbar buttons: its panels, then Notifications, Settings and Profile. */
 export function sidebarButtons(input: SidebarInput): DockbarButton[] {
   const taken = new Set<string>();
-  const id = (wanted: string) => {
-    let base = slug(wanted) || "panel";
-    let out = base;
-    for (let n = 2; taken.has(out); n++) out = `${base}-${n}`;
-    taken.add(out);
-    return out;
-  };
+  const id = (wanted: string) => uniqueId(wanted, taken);
   const buttons: DockbarButton[] = sidebarPanels(input).map((p) => ({
     id: id(p.url_path),
     name: panelTitle(input, p),

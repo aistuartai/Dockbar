@@ -13,6 +13,8 @@ import {
 } from "./config.ts";
 import { DockbarEditor, type EditorHost } from "./editor/editor.ts";
 import { DockbarPicker } from "./editor/picker.ts";
+import { askConfirm } from "./dialog.ts";
+import { showDiagnostics } from "./diagnostics.ts";
 import * as ha from "./ha.ts";
 import { badgeSource, cleanPath, findActive, onAnyPath } from "./match.ts";
 import { isActiveState, serviceCall, toggleCall } from "./actions.ts";
@@ -217,7 +219,7 @@ class Dockbar implements EditorHost {
     this.bar.position = pos;
     // A top or bottom bar can shrink the page itself; a side bar keeps using the inset HA already honours.
     const reserve = c.reserve_space && isHorizontal(pos) && !this.barGone;
-    const space = { position: pos, px: c.size, offset: c.edge_offset };
+    const space = { position: pos, px: c.size, offset: c.edge_offset, safeArea: c.safe_area !== "ignore" };
     ha.setReserve(reserve ? space : null);
     ha.setInset(this.barGone || reserve ? null : space);
     this.syncChrome();
@@ -243,6 +245,20 @@ class Dockbar implements EditorHost {
     ha.applyHeaderHidden(this.headerHidden);
     ha.syncLeftPad(!this.barGone && this.position === "left");
     this.syncStates();
+    this.syncDiagnostics();
+  }
+
+  /** The show_diagnostics box: Dockbar's view of the screen, then Home Assistant's. */
+  private syncDiagnostics() {
+    if (!this.config.show_diagnostics) return showDiagnostics(null);
+    const c = this.config;
+    const phone = this.mobileQuery?.matches ?? false;
+    showDiagnostics([
+      `Dockbar ${__DOCKBAR_VERSION__}  screen ${innerWidth}x${innerHeight} @${Math.round(devicePixelRatio * 100) / 100}x`,
+      `phone layout ${phone ? "yes" : "no"} (below ${c.mobile_breakpoint}px)`,
+      `bar         ${this.barGone ? "off" : `${this.position}, ${c.size}px, offset ${c.edge_offset}px, safe area ${c.safe_area}`}${c.reserve_space ? ", page ends at bar" : ""}`,
+      ...ha.layoutDiagnostics(),
+    ]);
   }
 
   /** Live entity values on buttons. Only re-renders the bar when a shown value changes. */
@@ -433,15 +449,19 @@ class Dockbar implements EditorHost {
           return ha.callService(toggleCall(b.entity, ha.entityState(b.entity)));
         });
         break;
-      case "more_info":
-        if (b.entity && (!b.confirm || confirm(`Open ${b.name ?? b.entity}?`))) ha.moreInfo(b.entity);
+      case "more_info": {
+        const entity = b.entity;
+        if (!entity) break;
+        if (!b.confirm) ha.moreInfo(entity);
+        else void askConfirm(`Open ${b.name ?? entity}?`, { confirm: "Open" }).then((yes) => yes && ha.moreInfo(entity));
         break;
+      }
     }
   }
 
   /** Runs a button's action, asking first if it's set to, and reports a failure the way HA does. */
-  private runAction(b: DockbarButton, run: () => Promise<void>) {
-    if (b.confirm && !confirm(`${b.name ?? "Run this action"}?`)) return;
+  private async runAction(b: DockbarButton, run: () => Promise<void>) {
+    if (b.confirm && !(await askConfirm(`${b.name ?? "Run this action"}?`, { confirm: "Run" }))) return;
     Promise.resolve()
       .then(run)
       .catch((err: unknown) => {

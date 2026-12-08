@@ -407,7 +407,6 @@ export function renderButtons(ed: DockbarEditor) {
               class="handle"
               title="Drag to reorder"
               aria-hidden="true"
-              aria-hidden="true"
               @pointerdown=${(e: PointerEvent) => dragStart(ed, e, b.id)}
               @pointermove=${(e: PointerEvent) => dragMove(ed, e)}
               @pointerup=${() => dragEnd(ed)}

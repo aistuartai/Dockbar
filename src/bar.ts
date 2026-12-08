@@ -70,6 +70,11 @@ export class DockbarNav extends LitElement {
     this.on = {};
     this.badges = {};
     this.openSection = null;
+    // Some phones say they can hover, so the media query alone isn't enough: a finger on the bar turns hover looks off
+    // until a mouse comes back, or the last button tapped keeps its hover look.
+    const trackInput = (e: PointerEvent) => this.toggleAttribute("touch", e.pointerType !== "mouse");
+    this.addEventListener("pointerover", trackInput);
+    this.addEventListener("pointerdown", trackInput);
   }
 
   private emit(button: DockbarButton) {
@@ -99,6 +104,7 @@ export class DockbarNav extends LitElement {
     for (const [k, v] of Object.entries(vars)) this.style.setProperty(k, v);
     this.setAttribute("indicator", c.active_indicator);
     this.setAttribute("hover", c.hover_effect);
+    this.setAttribute("safe-area", c.safe_area);
   }
 
   render() {
@@ -230,6 +236,10 @@ export class DockbarNav extends LitElement {
       display: block;
       box-sizing: border-box;
       --db-font-default: var(--ha-font-family-body, Roboto, sans-serif);
+      /* A held finger opens settings on a kiosk; it mustn't select a name or open iOS's link callout instead. */
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
     :host([hidden]) {
       display: none;
@@ -257,6 +267,53 @@ export class DockbarNav extends LitElement {
     }
     :host([position="bottom"]) {
       bottom: calc(env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
+    }
+    /* safe_area: ignore. The bar sits at the screen edge (plus the offset), over a camera cutout or system bar. */
+    :host([safe-area="ignore"][position="left"]) {
+      left: var(--db-offset, 0px);
+    }
+    :host([safe-area="ignore"][position="right"]) {
+      right: var(--db-offset, 0px);
+    }
+    :host([safe-area="ignore"][position="top"]) {
+      top: var(--db-offset, 0px);
+    }
+    :host([safe-area="ignore"][position="bottom"]) {
+      bottom: var(--db-offset, 0px);
+    }
+    /* safe_area: fill. The bar reaches the screen edge and its background covers the safe area (a camera cutout,
+       status bar or gesture bar) and the edge offset, while the buttons stay where "avoid" puts them. */
+    :host([safe-area="fill"][position="left"]) {
+      left: 0;
+      width: calc(var(--db-size) + env(safe-area-inset-left, 0px) + var(--db-offset, 0px));
+      --db-fill-pad: calc(env(safe-area-inset-left, 0px) + var(--db-offset, 0px));
+    }
+    :host([safe-area="fill"][position="right"]) {
+      right: 0;
+      width: calc(var(--db-size) + env(safe-area-inset-right, 0px) + var(--db-offset, 0px));
+      --db-fill-pad: calc(env(safe-area-inset-right, 0px) + var(--db-offset, 0px));
+    }
+    :host([safe-area="fill"][position="top"]) {
+      top: 0;
+      height: calc(var(--db-size) + env(safe-area-inset-top, 0px) + var(--db-offset, 0px));
+      --db-fill-pad: calc(env(safe-area-inset-top, 0px) + var(--db-offset, 0px));
+    }
+    :host([safe-area="fill"][position="bottom"]) {
+      bottom: 0;
+      height: calc(var(--db-size) + env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
+      --db-fill-pad: calc(env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
+    }
+    :host([safe-area="fill"][position="left"]) .bar {
+      padding-left: calc(var(--db-pad) + var(--db-fill-pad));
+    }
+    :host([safe-area="fill"][position="right"]) .bar {
+      padding-right: calc(var(--db-pad) + var(--db-fill-pad));
+    }
+    :host([safe-area="fill"][position="top"]) .bar {
+      padding-top: calc(var(--db-pad) + var(--db-fill-pad));
+    }
+    :host([safe-area="fill"][position="bottom"]) .bar {
+      padding-bottom: calc(var(--db-pad) + var(--db-fill-pad));
     }
 
     .bar {
@@ -334,8 +391,10 @@ export class DockbarNav extends LitElement {
       padding: 6px;
       opacity: 0.75;
     }
-    .footer .btn:hover {
-      opacity: 1;
+    @media (hover: hover) {
+      :host(:not([touch])) .footer .btn:hover {
+        opacity: 1;
+      }
     }
 
     .btn {
@@ -462,21 +521,23 @@ export class DockbarNav extends LitElement {
         transform: translateY(-4px);
       }
     }
-    /* Hover effects */
-    :host([hover="brighten"]) .btn:hover {
-      filter: brightness(1.25);
-    }
-    :host([hover="lift"]) .btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.1);
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
-    }
-    :host([hover="grow"]) .btn:hover {
-      transform: scale(1.1);
-      z-index: 1;
-    }
-    :host([hover="glow"]) .btn:hover {
-      box-shadow: 0 0 14px var(--db-indicator);
+    /* Hover effects, only for a real pointer: a touch screen keeps :hover on the last button tapped. */
+    @media (hover: hover) {
+      :host([hover="brighten"]:not([touch])) .btn:hover {
+        filter: brightness(1.25);
+      }
+      :host([hover="lift"]:not([touch])) .btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.1);
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+      }
+      :host([hover="grow"]:not([touch])) .btn:hover {
+        transform: scale(1.1);
+        z-index: 1;
+      }
+      :host([hover="glow"]:not([touch])) .btn:hover {
+        box-shadow: 0 0 14px var(--db-indicator);
+      }
     }
     .btn {
       transition:
@@ -506,18 +567,20 @@ export class DockbarNav extends LitElement {
         0 2px 4px rgba(0, 0, 0, 0.3),
         inset 0 2px 4px rgba(0, 0, 0, 0.25);
     }
-    :host([hover="lift"]) .btn.d3:hover:not(:active) {
-      transform: translateY(-2px);
-      box-shadow:
-        0 6px 0 var(--db-edge),
-        0 10px 16px rgba(0, 0, 0, 0.4),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-    :host([hover="lift"]) .main .btn.d3.active:hover:not(:active) {
-      transform: translateY(1px);
-      box-shadow:
-        0 2px 0 var(--db-edge),
-        0 3px 6px rgba(0, 0, 0, 0.3);
+    @media (hover: hover) {
+      :host([hover="lift"]:not([touch])) .btn.d3:hover:not(:active) {
+        transform: translateY(-2px);
+        box-shadow:
+          0 6px 0 var(--db-edge),
+          0 10px 16px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      :host([hover="lift"]:not([touch])) .main .btn.d3.active:hover:not(:active) {
+        transform: translateY(1px);
+        box-shadow:
+          0 2px 0 var(--db-edge),
+          0 3px 6px rgba(0, 0, 0, 0.3);
+      }
     }
 
     /* Soft UI (neumorphism): the button is shaped by light and shade made from its own colour,
@@ -661,10 +724,15 @@ export class DockbarNav extends LitElement {
         transform 0.15s ease;
       --mdc-icon-size: 22px;
     }
-    .restore:hover,
     .restore:focus-visible {
       opacity: 1;
       transform: scale(1.08);
+    }
+    @media (hover: hover) {
+      :host(:not([touch])) .restore:hover {
+        opacity: 1;
+        transform: scale(1.08);
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       *,

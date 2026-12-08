@@ -9,6 +9,7 @@ import { navTargets, type NavTarget } from "../ha.ts";
 import { type Scope } from "../storage.ts";
 import { SCOPES, getPath, setPath } from "./constants.ts";
 import { editorStyles } from "./styles.ts";
+import { askConfirm } from "../dialog.ts";
 import { renderGeneral } from "./tab-general.ts";
 import { yamlFromWorking, renderAdvanced } from "./tab-advanced.ts";
 import { renderButtons } from "./tab-buttons.ts";
@@ -186,16 +187,16 @@ export class DockbarEditor extends LitElement {
     this.yamlMsg = "";
   }
 
-  private switchScope(scope: Scope) {
+  private async switchScope(scope: Scope) {
     if (scope === this.scope) return;
-    if (this.dirty && !confirm("Discard unsaved changes?")) return;
+    if (this.dirty && !(await this.discardOk())) return;
     this.clearPreview();
     this.loadScope(scope);
     if (this.tab === "advanced") this.openAdvanced();
   }
 
-  private close() {
-    if (this.dirty && !confirm("Discard unsaved changes?")) return;
+  private async close() {
+    if (this.dirty && !(await this.discardOk())) return;
     this.clearPreview();
     this.remove();
   }
@@ -227,9 +228,14 @@ export class DockbarEditor extends LitElement {
     return SCOPES.find((s) => s.scope === this.scope)!.label;
   }
 
+  private discardOk() {
+    return askConfirm("Discard unsaved changes?", { confirm: "Discard", danger: true });
+  }
+
   /** Asks first, then applies the reset to the working copy. Nothing is saved until Save, like any other change. */
-  private confirmReset(title: string, what: string, apply: () => void): boolean {
-    if (!confirm(`${title}\n\n${what}\n\nNothing changes until you click Save.`)) return false;
+  private async confirmReset(title: string, what: string, apply: () => void): Promise<boolean> {
+    const detail = `${what}\n\nNothing changes until you click Save.`;
+    if (!(await askConfirm(title, { detail, confirm: "Reset", danger: true }))) return false;
     apply();
     this.changed();
     return true;
@@ -256,7 +262,7 @@ export class DockbarEditor extends LitElement {
   }
 
   /** Everything at this level, buttons and look. At Everyone that is a fresh install, cleared when Save is clicked. */
-  private resetEverything() {
+  private async resetEverything() {
     if (!this.shared) {
       this.confirmReset(
         `Reset everything at "${this.levelName}"?`,
@@ -265,7 +271,7 @@ export class DockbarEditor extends LitElement {
       );
       return;
     }
-    const applied = this.confirmReset(
+    const applied = await this.confirmReset(
       "Reset everything at Everyone?",
       "The buttons and the look go back to what a fresh install shows, and all Everyone settings and saved looks are removed. Just me and This device changes stay.",
       () => {

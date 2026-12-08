@@ -288,7 +288,6 @@ export function canOpen(path: string): boolean {
   return !first || first in panels;
 }
 
-const SIDES: Position[] = ["left", "right", "top", "bottom"];
 const PREV_DOCK_KEY = "dockbar:previous-dock";
 const DISABLE_KEY = "dockbar:disabled";
 
@@ -356,27 +355,40 @@ export function navigate(path: string) {
 }
 
 const RESERVE_STYLE_ID = "dockbar-reserve";
+const INSET_STYLE_ID = "dockbar-inset";
 
 /** The edge a bar sits on, how thick it is, and how far it is lifted off that edge, all in px. */
 export interface BarSpace {
   position: Position;
   px: number;
   offset: number;
+  /** False when the bar ignores the device's safe area on its edge and sits at the screen edge. */
+  safeArea: boolean;
 }
 
-/** The room a bar takes along its edge: the device's own inset, the offset, and the bar's thickness. */
-function edgeRoom({ position, px, offset }: BarSpace): string {
-  return `calc(env(safe-area-inset-${position}, 0px) + ${offset + px}px)`;
+/** The room a bar takes along its edge: the device's own inset (unless ignored), the offset, and the bar's thickness. */
+function edgeRoom({ position, px, offset, safeArea }: BarSpace): string {
+  return safeArea ? `calc(env(safe-area-inset-${position}, 0px) + ${offset + px}px)` : `${offset + px}px`;
 }
 
 /**
- * Reserve room for the bar using the same CSS hook the companion apps use for notches,
- * so every HA page (dashboards, settings, dialogs) lays itself out around the bar.
+ * Reserve room for the bar in HA's safe-area insets, so every HA page (dashboards, settings, dialogs)
+ * lays itself out around the bar. HA builds `--safe-area-inset-*` from `--app-safe-area-inset-*`, which the
+ * Android companion app writes on the page whenever the insets change (rotation included). Overriding HA's
+ * value with !important leaves the app's own values alone, so the app can't overwrite the bar's room.
  */
 export function setInset(space: BarSpace | null) {
-  const style = document.documentElement.style;
-  for (const side of SIDES) style.removeProperty(`--app-safe-area-inset-${side}`);
-  if (space) style.setProperty(`--app-safe-area-inset-${space.position}`, edgeRoom(space));
+  let style = document.getElementById(INSET_STYLE_ID);
+  if (!space) {
+    style?.remove();
+    return;
+  }
+  if (!style) {
+    style = document.createElement("style");
+    style.id = INSET_STYLE_ID;
+    document.head.appendChild(style);
+  }
+  style.textContent = `html { --safe-area-inset-${space.position}: ${edgeRoom(space)} !important; }`;
 }
 
 /**
@@ -398,6 +410,8 @@ export function setReserve(space: BarSpace | null) {
   // The room above already counts the device inset, so Home Assistant's own padding for it is zeroed.
   // The page scrolls inside this box: dashboards and the energy page scroll the page itself rather than an inner
   // panel, so clipping that box would leave nothing able to scroll.
+  // Layout containment makes the box the reference for HA's fixed parts (phone tab bars, the + buttons, toasts),
+  // so they sit above the bar instead of under it. Not a transform, which may stop dashboards scrolling on Android.
   style.textContent = `home-assistant {
     display: block !important;
     position: fixed !important;
@@ -407,6 +421,7 @@ export function setReserve(space: BarSpace | null) {
     height: auto !important;
     min-height: 0 !important;
     overflow: auto !important;
+    contain: layout !important;
   }`;
 }
 
@@ -424,12 +439,12 @@ const MAIN_CSS = `
     padding-inline-start: var(--safe-area-inset-left, 0px);
   }
   /* When the sidebar opens as an overlay it sits above the bar (HA puts it in the top layer),
-     so it shouldn't indent its items by the space the bar reserves. Real notch insets stay. */
+     so it shouldn't indent its items by the space the bar reserves. Real notch insets stay (HA's own formula). */
   :host([modal]) ha-sidebar {
-    --safe-area-inset-top: env(safe-area-inset-top, 0px);
-    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-area-inset-left: env(safe-area-inset-left, 0px);
-    --safe-area-inset-right: env(safe-area-inset-right, 0px);
+    --safe-area-inset-top: var(--app-safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-area-inset-bottom: var(--app-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-area-inset-left: var(--app-safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-area-inset-right: var(--app-safe-area-inset-right, env(safe-area-inset-right, 0px));
   }
 `;
 
@@ -450,7 +465,7 @@ export function syncLeftPad(leftBar: boolean) {
   const pad = leftBar && main.hasAttribute("modal") && !main.narrow;
   main.toggleAttribute(PAD_ATTR, pad);
   // Read by the hui-root sheet, which stretches the view background under the bar.
-  document.documentElement.style.setProperty("--dockbar-pad-left", pad ? "var(--app-safe-area-inset-left, 0px)" : "0px");
+  document.documentElement.style.setProperty("--dockbar-pad-left", pad ? "var(--safe-area-inset-left, 0px)" : "0px");
 }
 
 /** Uses HA's own "always hidden" sidebar mode and puts the user's previous choice back when turned off. */
@@ -608,4 +623,22 @@ export function applyHeaderHidden(hidden: boolean) {
   if (root && headerSheet && !root.adoptedStyleSheets.includes(headerSheet)) {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, headerSheet];
   }
+}
+
+/** What Home Assistant's layout looks like right now, for the diagnostics box. */
+export function layoutDiagnostics(): string[] {
+  const root = getComputedStyle(document.documentElement);
+  const side = (prefix: string) =>
+    (["left", "right", "top", "bottom"] as const)
+      .map((s) => `${s[0].toUpperCase()} ${root.getPropertyValue(`${prefix}${s}`).trim() || "-"}`)
+      .join("  ");
+  const page = homeAssistant();
+  const box = page ? getComputedStyle(page) : null;
+  const main = page?.shadowRoot?.querySelector("home-assistant-main") as (HTMLElement & { narrow?: boolean }) | null;
+  return [
+    `room kept   ${side("--safe-area-inset-")}`,
+    `app reports ${side("--app-safe-area-inset-")}`,
+    `HA layout   ${main?.narrow ? "narrow" : "wide"}, sidebar ${main?.hasAttribute("modal") ? "overlay" : "docked"}, left pad ${main?.hasAttribute(PAD_ATTR) ? "on" : "off"}`,
+    `page box    ${box?.position ?? "-"}${document.getElementById(RESERVE_STYLE_ID) ? ", ends at bar" : ""}`,
+  ];
 }
