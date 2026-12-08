@@ -2,7 +2,7 @@
 
 [← Back to the Dockbar README](https://github.com/aistuartai/Dockbar#readme)
 
-[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · **Buttons** · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
+[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) · **Buttons** · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
 
 Every button action, the pinned buttons at the end of the bar, and how to write buttons in YAML.
 

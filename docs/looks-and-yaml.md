@@ -2,7 +2,7 @@
 
 [← Back to the Dockbar README](https://github.com/aistuartai/Dockbar#readme)
 
-[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · **Looks, YAML and CSS** · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
+[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · **Looks, YAML and CSS** · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
 
 Presets and saved looks, the Advanced tab, custom CSS, and starting from a YAML file.
 

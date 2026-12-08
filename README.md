@@ -79,6 +79,8 @@ On a small screen the bar can move to the top or bottom, with its own size, or h
 - **Your own font** for the whole bar, or for a single button.
 - **The page can end at the bar** instead of scrolling under it (experimental).
 - **Lift the bar clear** of a phone's own navigation bar with an edge offset.
+- **Camera cutouts:** leave a gap beside the camera, fill it with the bar, or put the bar right at the screen edge.
+- **All the phone settings in one place**, and an on-screen diagnostics box for bug reports.
 
 <p align="center">
   <img alt="Dockbar on a phone: an icons-only Glass bar at the top, and Soft and 3D bars at the bottom" src="https://raw.githubusercontent.com/aistuartai/Dockbar/main/docs/phones.png" width="800">
@@ -156,6 +158,7 @@ Choose **Everyone**, **Just me** or **This device** at the top of the dialog to 
 | Guide | What's in it |
 |---|---|
 | [**Using Dockbar**](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) | The settings dialog, the three levels, recipes (toggle a light, run a scene, bottom bar on phones), turning it on and off |
+| [**Phones and tablets**](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) | The phone settings, turning the phone sideways, camera cutouts and system bars, edge offset, touch screens, the Companion app and diagnostics |
 | [**Buttons**](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) | Every button action, the pinned buttons, live values, badges, sections and buttons in YAML |
 | [**Looks, YAML and CSS**](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) | Presets and saved looks, the Advanced tab, custom CSS, where settings are stored |
 | [**All settings**](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) | Every option, with defaults |

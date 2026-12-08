@@ -2,7 +2,7 @@
 
 [← Back to the Dockbar README](https://github.com/aistuartai/Dockbar#readme)
 
-[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · **How it works**
+[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · **How it works**
 
 What Dockbar does inside Home Assistant, how it compares with similar projects, and how to build it.
 

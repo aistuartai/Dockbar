@@ -2,7 +2,7 @@
 
 [← Back to the Dockbar README](https://github.com/aistuartai/Dockbar#readme)
 
-[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · **Troubleshooting** · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
+[Using Dockbar](https://github.com/aistuartai/Dockbar/blob/main/docs/using.md) · [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · **Troubleshooting** · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
 
 Fixes for the usual problems, and the URL switches that get you out of trouble.
 
@@ -17,6 +17,10 @@ Fixes for the usual problems, and the URL switches that get you out of trouble.
 **Starting again.** Open the settings, choose the level, and click **Reset buttons**, **Reset look** or **Reset everything**. Each one says what it resets before it does anything, and nothing changes until you click Save. Settings are stored in Home Assistant, so reinstalling Dockbar keeps them. A reset is how to start clean after a reinstall.
 
 **Turning it off for a moment.** Add `?dockbar=off` to an address. It lasts for that browser session.
+
+**On a phone, the page sits under the bar, or there's an empty strip beside it.** See [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md). An empty strip on the camera side of a turned phone is the camera's safe area; **Camera and system bars** can fill it or use it. A bar covered by the phone's navigation buttons needs an **Edge offset**.
+
+**Something looks wrong on one device.** Turn on **Advanced → Show diagnostics on screen** under **This device**, take a screenshot with the problem showing, and add it to an [issue](https://github.com/aistuartai/Dockbar/issues/new/choose). [What the box shows](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md#diagnostics-for-bug-reports).
 
 **The header or sidebar has disappeared.** This is the **Hide HA sidebar** and **Hide dashboard header** settings under **General → Home Assistant**. The header comes back when a dashboard is being edited.
 

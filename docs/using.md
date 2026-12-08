@@ -2,7 +2,7 @@
 
 [← Back to the Dockbar README](https://github.com/aistuartai/Dockbar#readme)
 
-**Using Dockbar** · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
+**Using Dockbar** · [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) · [Buttons](https://github.com/aistuartai/Dockbar/blob/main/docs/buttons.md) · [Looks, YAML and CSS](https://github.com/aistuartai/Dockbar/blob/main/docs/looks-and-yaml.md) · [All settings](https://github.com/aistuartai/Dockbar/blob/main/docs/settings-reference.md) · [Troubleshooting](https://github.com/aistuartai/Dockbar/blob/main/docs/troubleshooting.md) · [How it works](https://github.com/aistuartai/Dockbar/blob/main/docs/how-it-works.md)
 
 Open the settings, choose who a change applies to, and set up the common things.
 
@@ -16,7 +16,7 @@ Click the **Dockbar settings** button (the sliders icon) at the end of the bar, 
 |---|---|
 | **General** | The look, the layout, what Home Assistant shows, where to hide the bar, the pinned buttons and colours |
 | **Buttons** | Your buttons: adding, ordering, hiding and deleting them, what each one does, sections, badges and live values |
-| **Advanced** | Every setting as YAML, and custom CSS |
+| **Advanced** | Every setting as YAML, custom CSS, and the on-screen diagnostics |
 
 ## Everyone, just me, or this device
 
@@ -50,7 +50,7 @@ Set up a **Toggle an entity** button for the garage door and tick **Ask before r
 
 **Put the bar at the bottom on phones**
 
-**General → Layout → On phones**, choose **Bottom** (or **Top**, or **Hidden**), and set **Phone bar thickness** if you want it thinner.
+**General → Phones and screen edges → On phones**, choose **Bottom** (or **Top**, or **Hidden**), and set **Phone bar thickness** if you want it thinner. [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) covers turning the phone sideways, camera cutouts and the other phone settings.
 
 **Hide the bar on a wall-panel dashboard**
 

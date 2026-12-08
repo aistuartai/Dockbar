@@ -2,9 +2,34 @@
 
 ## Unreleased
 
+A release for phones, tablets and kiosks. The phone settings now have their own section, the bar can use or fill the strip beside a phone's camera, and several touch-screen problems are fixed. New guide: [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md).
+
+Nothing changes on an existing bar until you change a setting, apart from the fixes below.
+
+**Upgrading on a phone or tablet:** after updating, clear the Companion app's cache (Android: Settings → Apps → Home Assistant → Storage → Clear cache, then reopen the app) or refresh the browser, so the new version loads.
+
+**New**
+- **Phones and screen edges.** All the phone settings are together in one section on the General tab: where the bar goes on phones, the phone width and bar thickness, camera and system bars, edge offset and **Page ends at the bar** (moved from the Home Assistant section). Set them under **This device** on each phone or tablet.
+- **Camera and system bars** (`safe_area`). What the bar does about a camera cutout, status bar or gesture bar on its edge. Most noticeable on a phone turned sideways, where the camera side reports a strip the full height of the screen.
+  - **Leave a gap** (`avoid`, the default): the bar starts past the strip, as before.
+  - **Fill the gap with the bar** (`fill`): the bar's colour runs to the screen edge, with the buttons still clear of the camera.
+  - **Bar at the screen edge** (`ignore`): the bar and its buttons go right to the edge and use the strip. The camera hole can sit over a button.
+- **Diagnostics on screen** (`show_diagnostics`, off by default). A small box at the top of the screen shows the screen size, whether the phone layout is in use, where the bar is, and the room kept on each side. Turn it on under **Advanced** at **This device**, and add a screenshot to bug reports. [What each line means](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md#diagnostics-for-bug-reports).
+
+**Fixes**
+- **Turning a phone no longer puts the page under the bar** in the Android Companion app. The app resends the screen's edge sizes every time the phone turns, which overwrote the room Dockbar keeps for the bar, so a side bar covered the dashboard. Dockbar now keeps its room separately and leaves the app's sizes alone on the other edges.
+- **Hover effects no longer stick on touch screens.** Brighten, Lift, Grow and Glow only show with a mouse or trackpad, so a tapped button doesn't stay raised or lit.
+- **"Are you sure?" questions use Dockbar's own dialog** instead of the browser's. Kiosk apps and the Companion app can block the browser's dialogs, which made a button with **Ask before running** silently do nothing and stopped **Save current look** from asking for a name. Covers button confirms, unsaved changes, the reset buttons and saved looks.
+- **Holding a finger on the bar** no longer selects a button's name or opens the phone's long-press menu, so the two-second hold that opens the settings on a kiosk works on iPhone too.
+- **Page ends at the bar** keeps Home Assistant's own bottom tabs (Integrations, Devices, Entities, Helpers on a phone) and its + buttons above a bottom bar, instead of under it.
+
+**Docs**
+- New [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) guide: the phone settings, turning the phone sideways, camera cutouts, edge offset, touch screens, the Companion app and diagnostics.
+
 **Tooling**
 - The nightly Home Assistant check now tests the stable image as well as beta and dev.
 - Every GitHub Action in the workflows is pinned to a commit, with Dependabot keeping them current, so a moved tag can't change what builds a release.
+- Vite 8.4 builds the bundle.
 
 ## 0.9.0
 
