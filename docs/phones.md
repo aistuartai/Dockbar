@@ -21,7 +21,7 @@ Set them under **This device**, on the phone or tablet itself. A phone and a wal
 | **Phone bar thickness** | `mobile_size` | The bar's thickness on a phone. Blank uses **Bar thickness** |
 | **Camera and system bars** | `safe_area` | What the bar does about a camera cutout, status bar or gesture bar on its edge. See below |
 | **Edge offset** | `edge_offset` | Lifts the bar off the screen edge, in px |
-| **Page ends at the bar** | `reserve_space` | Top and bottom bars: the page stops at the bar instead of scrolling under it. Experimental |
+| **Page ends at the bar** | `reserve_space` | Top and bottom bars: the page stops at the bar instead of scrolling under it |
 
 ## Phone or not: turning the phone sideways
 
@@ -56,7 +56,7 @@ Some phones don't report a navigation bar (the row of back and home buttons), so
 
 Without it, the page scrolls under a top or bottom bar and only gets room at the very end of the scroll, so a see-through bar shows the page behind it. With **Page ends at the bar** on, the whole page stops at the bar.
 
-It works on top and bottom bars only. Side bars always keep the page clear. It's marked experimental because it changes how Home Assistant's page is laid out. If a page doesn't scroll or something sits under the bar, turn it off and [report it](https://github.com/aistuartai/Dockbar/issues/new/choose) with a diagnostics screenshot.
+It works on top and bottom bars only. Side bars always keep the page clear. It changes how Home Assistant's page is laid out, so if a page doesn't scroll or something sits under the bar, turn it off and [report it](https://github.com/aistuartai/Dockbar/issues/new/choose) with a diagnostics screenshot.
 
 ## Touch screens
 

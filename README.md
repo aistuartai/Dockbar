@@ -77,7 +77,7 @@ On a small screen the bar can move to the top or bottom, with its own size, or h
 
 - **Icons only** when space is tight: turn the names off.
 - **Your own font** for the whole bar, or for a single button.
-- **The page can end at the bar** instead of scrolling under it (experimental).
+- **The page can end at the bar** instead of scrolling under it.
 - **Lift the bar clear** of a phone's own navigation bar with an edge offset.
 - **Camera cutouts:** leave a gap beside the camera, fill it with the bar, or put the bar right at the screen edge.
 - **All the phone settings in one place**, and an on-screen diagnostics box for bug reports.
