@@ -20,6 +20,23 @@ updates:
           - minor
           - patch
 
+  # The nightly HA check and the README screenshot renderer have their own package files.
+  - package-ecosystem: npm
+    directories:
+      - /scripts/ha-check
+      - /scripts/screenshots
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      scripts:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
