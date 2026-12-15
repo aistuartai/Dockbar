@@ -22,6 +22,8 @@ Nothing changes on an existing bar until you change a setting, apart from the fi
 - **"Are you sure?" questions use Dockbar's own dialog** instead of the browser's. Kiosk apps and the Companion app can block the browser's dialogs, which made a button with **Ask before running** silently do nothing and stopped **Save current look** from asking for a name. Covers button confirms, unsaved changes, the reset buttons and saved looks.
 - **Holding a finger on the bar** no longer selects a button's name or opens the phone's long-press menu, so the two-second hold that opens the settings on a kiosk works on iPhone too.
 - **Page ends at the bar** keeps Home Assistant's own bottom tabs (Integrations, Devices, Entities, Helpers on a phone) and its + buttons above a bottom bar, instead of under it.
+- **Page ends at the bar** is no longer marked experimental.
+- **Reset everything at Everyone no longer empties another level.** Clicking it, switching to **Just me** or **This device** without saving, then clicking **Save** there saved an empty layer and removed that level's changes. A reset now only applies at the level it was clicked at, and switching level or closing asks first.
 
 **Docs**
 - New [Phones and tablets](https://github.com/aistuartai/Dockbar/blob/main/docs/phones.md) guide: the phone settings, turning the phone sideways, camera cutouts, edge offset, touch screens, the Companion app and diagnostics.
@@ -30,6 +32,7 @@ Nothing changes on an existing bar until you change a setting, apart from the fi
 - The nightly Home Assistant check now tests the stable image as well as beta and dev.
 - Every GitHub Action in the workflows is pinned to a commit, with Dependabot keeping them current, so a moved tag can't change what builds a release.
 - Vite 8.4 builds the bundle.
+- Each release's `dockbar.zip` comes with a build provenance attestation, so you can check it was built by this repository's release workflow from the tagged commit. [How to verify](https://github.com/aistuartai/Dockbar/blob/main/SECURITY.md#verifying-a-release).
 
 ## 0.9.0
 
