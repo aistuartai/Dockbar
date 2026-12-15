@@ -40,3 +40,15 @@ Dockbar runs JavaScript in Home Assistant's own page, so these are the kinds of 
 - Saved settings are validated when they're read, and anything invalid is dropped.
 - Settings live in Home Assistant's own frontend storage. Dockbar doesn't collect or send data anywhere.
 - Releases are built by GitHub Actions from a tag, and the workflow fails if the tag doesn't match the version files.
+- Every action in the workflows is pinned to a commit, so a moved tag can't change what builds a release.
+- Each release's `dockbar.zip` has a build provenance attestation (see below).
+
+## Verifying a release
+
+From 0.10.0-beta.2 on, you can check that a `dockbar.zip` was built by this repository's release workflow, from the tagged commit, and hasn't been changed since. Download the zip from the GitHub release, then run, with the [GitHub CLI](https://cli.github.com/):
+
+```sh
+gh attestation verify dockbar.zip --repo aistuartai/Dockbar
+```
+
+It prints the workflow and commit the zip was built from, and fails if the file doesn't match. HACS installs the same zip, so the files in `custom_components/dockbar` after an install are the ones inside it.

@@ -11,6 +11,11 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # Build provenance: sign the attestation (OIDC token) and store it on the repo.
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -35,6 +40,10 @@ jobs:
           test -f custom_components/dockbar/frontend/dockbar.js
           cd custom_components/dockbar && zip -r ../../dockbar.zip . -x "__pycache__/*"
           unzip -l ../../dockbar.zip | grep -q "frontend/dockbar.js"
+      # Anyone can check the zip came from this workflow and commit: gh attestation verify dockbar.zip --repo aistuartai/Dockbar
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dockbar.zip
       # The release text is this version's section of CHANGELOG.md, which is what HACS shows when updating.
       # A tag with no section there (a beta, say) gets GitHub's generated notes instead.
       - name: Release notes from the changelog
