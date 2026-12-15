@@ -2,8 +2,8 @@
 // The tabs and the form controls live in the files beside it.
 import { LitElement, html, nothing } from "lit";
 import { type DockbarConfig, type Layer } from "../config.ts";
-import { clone, diffLayer, merge } from "../merge.ts";
-import { resetButtons, resetLooks } from "../reset.ts";
+import { clone, merge } from "../merge.ts";
+import { layerToSave, resetButtons, resetLooks } from "../reset.ts";
 import { groupOrder } from "../sections.ts";
 import { navTargets, type NavTarget } from "../ha.ts";
 import { type Scope } from "../storage.ts";
@@ -136,22 +136,24 @@ export class DockbarEditor extends LitElement {
     this.working = clone(this.host_.workingFor(scope));
     this.working.buttons = groupOrder(this.working.buttons);
     this.pristine = JSON.stringify(this.working);
+    // A reset belongs to the level it was clicked at.
+    this.resetPending = false;
     this.expanded = null;
     this.error = "";
   }
 
+  /** Unsaved changes, including a reset that would clear the level even if the working copy looks the same. */
   private get dirty() {
-    return JSON.stringify(this.working) !== this.pristine;
+    return this.resetPending || JSON.stringify(this.working) !== this.pristine;
   }
 
   /** A first-run list can be saved as it is, to keep it for everyone. */
   private get canSave() {
-    return this.dirty || this.resetPending || (this.scope === "shared" && this.host_.usingSidebar);
+    return this.dirty || (this.scope === "shared" && this.host_.usingSidebar);
   }
 
   layer(): Layer {
-    if (this.resetPending) return {};
-    return diffLayer(this.lower, this.working, this.scope === "shared");
+    return layerToSave(this.scope, this.resetPending, this.lower, this.working);
   }
 
   private previewFrame = 0;
