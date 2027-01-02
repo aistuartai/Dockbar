@@ -250,13 +250,14 @@ class Dockbar implements EditorHost {
 
   /** The show_diagnostics box: Dockbar's view of the screen, then Home Assistant's. */
   private syncDiagnostics() {
-    if (!this.config.show_diagnostics) return showDiagnostics(null);
+    if (!this.config.show_diagnostics || this.globalOff) return showDiagnostics(null);
     const c = this.config;
+    const endsAtBar = c.reserve_space && !this.barGone && this.position !== null && isHorizontal(this.position);
     const phone = this.mobileQuery?.matches ?? false;
     showDiagnostics([
       `Dockbar ${__DOCKBAR_VERSION__}  screen ${innerWidth}x${innerHeight} @${Math.round(devicePixelRatio * 100) / 100}x`,
       `phone layout ${phone ? "yes" : "no"} (below ${c.mobile_breakpoint}px)`,
-      `bar         ${this.barGone ? "off" : `${this.position}, ${c.size}px, offset ${c.edge_offset}px, safe area ${c.safe_area}`}${c.reserve_space ? ", page ends at bar" : ""}`,
+      `bar         ${this.barGone ? "off" : `${this.position}, ${c.size}px, offset ${c.edge_offset}px, safe area ${c.safe_area}`}${endsAtBar ? ", page ends at bar" : ""}`,
       ...ha.layoutDiagnostics(),
     ]);
   }

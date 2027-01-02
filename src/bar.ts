@@ -268,51 +268,52 @@ export class DockbarNav extends LitElement {
     :host([position="bottom"]) {
       bottom: calc(env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
     }
+    /* The safe_area rules skip a turned-off bar: they would outrank the rule that puts its restore button in the corner. */
     /* safe_area: ignore. The bar sits at the screen edge (plus the offset), over a camera cutout or system bar. */
-    :host([safe-area="ignore"][position="left"]) {
+    :host(:not([off])[safe-area="ignore"][position="left"]) {
       left: var(--db-offset, 0px);
     }
-    :host([safe-area="ignore"][position="right"]) {
+    :host(:not([off])[safe-area="ignore"][position="right"]) {
       right: var(--db-offset, 0px);
     }
-    :host([safe-area="ignore"][position="top"]) {
+    :host(:not([off])[safe-area="ignore"][position="top"]) {
       top: var(--db-offset, 0px);
     }
-    :host([safe-area="ignore"][position="bottom"]) {
+    :host(:not([off])[safe-area="ignore"][position="bottom"]) {
       bottom: var(--db-offset, 0px);
     }
     /* safe_area: fill. The bar reaches the screen edge and its background covers the safe area (a camera cutout,
        status bar or gesture bar) and the edge offset, while the buttons stay where "avoid" puts them. */
-    :host([safe-area="fill"][position="left"]) {
+    :host(:not([off])[safe-area="fill"][position="left"]) {
       left: 0;
       width: calc(var(--db-size) + env(safe-area-inset-left, 0px) + var(--db-offset, 0px));
       --db-fill-pad: calc(env(safe-area-inset-left, 0px) + var(--db-offset, 0px));
     }
-    :host([safe-area="fill"][position="right"]) {
+    :host(:not([off])[safe-area="fill"][position="right"]) {
       right: 0;
       width: calc(var(--db-size) + env(safe-area-inset-right, 0px) + var(--db-offset, 0px));
       --db-fill-pad: calc(env(safe-area-inset-right, 0px) + var(--db-offset, 0px));
     }
-    :host([safe-area="fill"][position="top"]) {
+    :host(:not([off])[safe-area="fill"][position="top"]) {
       top: 0;
       height: calc(var(--db-size) + env(safe-area-inset-top, 0px) + var(--db-offset, 0px));
       --db-fill-pad: calc(env(safe-area-inset-top, 0px) + var(--db-offset, 0px));
     }
-    :host([safe-area="fill"][position="bottom"]) {
+    :host(:not([off])[safe-area="fill"][position="bottom"]) {
       bottom: 0;
       height: calc(var(--db-size) + env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
       --db-fill-pad: calc(env(safe-area-inset-bottom, 0px) + var(--db-offset, 0px));
     }
-    :host([safe-area="fill"][position="left"]) .bar {
+    :host(:not([off])[safe-area="fill"][position="left"]) .bar {
       padding-left: calc(var(--db-pad) + var(--db-fill-pad));
     }
-    :host([safe-area="fill"][position="right"]) .bar {
+    :host(:not([off])[safe-area="fill"][position="right"]) .bar {
       padding-right: calc(var(--db-pad) + var(--db-fill-pad));
     }
-    :host([safe-area="fill"][position="top"]) .bar {
+    :host(:not([off])[safe-area="fill"][position="top"]) .bar {
       padding-top: calc(var(--db-pad) + var(--db-fill-pad));
     }
-    :host([safe-area="fill"][position="bottom"]) .bar {
+    :host(:not([off])[safe-area="fill"][position="bottom"]) .bar {
       padding-bottom: calc(var(--db-pad) + var(--db-fill-pad));
     }
 

@@ -355,6 +355,7 @@ export function navigate(path: string) {
 }
 
 const RESERVE_STYLE_ID = "dockbar-reserve";
+const RESERVE_SCROLL_STYLE_ID = "dockbar-reserve-scroll";
 const INSET_STYLE_ID = "dockbar-inset";
 
 /** The edge a bar sits on, how thick it is, and how far it is lifted off that edge, all in px. */
@@ -397,9 +398,12 @@ export function setInset(space: BarSpace | null) {
  * the gap beside a phone's navigation bar never shows dashboard content. Pass null to put the page back.
  */
 export function setReserve(space: BarSpace | null) {
+  const inner = homeAssistant()?.shadowRoot;
+  const scroll = inner?.getElementById(RESERVE_SCROLL_STYLE_ID);
   let style = document.getElementById(RESERVE_STYLE_ID);
   if (!space) {
     style?.remove();
+    scroll?.remove();
     return;
   }
   if (!style) {
@@ -408,10 +412,10 @@ export function setReserve(space: BarSpace | null) {
     document.head.appendChild(style);
   }
   // The room above already counts the device inset, so Home Assistant's own padding for it is zeroed.
-  // The page scrolls inside this box: dashboards and the energy page scroll the page itself rather than an inner
-  // panel, so clipping that box would leave nothing able to scroll.
-  // Layout containment makes the box the reference for HA's fixed parts (phone tab bars, the + buttons, toasts),
-  // so they sit above the bar instead of under it. Not a transform, which may stop dashboards scrolling on Android.
+  // Layout containment makes the box the reference for HA's fixed parts (the header, phone tab bars, the + buttons,
+  // toasts), so they sit above the bar instead of under it. Not a transform, which may stop dashboards scrolling on Android.
+  // The box itself must not scroll, or those fixed parts scroll away with the page. <home-assistant-main> inside it
+  // scrolls instead: dashboards and the energy page scroll the page itself, so something here has to.
   style.textContent = `home-assistant {
     display: block !important;
     position: fixed !important;
@@ -420,9 +424,19 @@ export function setReserve(space: BarSpace | null) {
     --safe-area-inset-${space.position}: 0px !important;
     height: auto !important;
     min-height: 0 !important;
-    overflow: auto !important;
+    overflow: hidden !important;
     contain: layout !important;
   }`;
+  if (inner && !scroll) {
+    const el = document.createElement("style");
+    el.id = RESERVE_SCROLL_STYLE_ID;
+    el.textContent = `home-assistant-main {
+      display: block !important;
+      height: 100% !important;
+      overflow: auto !important;
+    }`;
+    inner.appendChild(el);
+  }
 }
 
 const MAIN_STYLE_ID = "dockbar-main";

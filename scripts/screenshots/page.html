@@ -55,9 +55,9 @@
     constructor() {
       super();
       const root = this.attachShadow({ mode: "open" });
-      root.innerHTML = `<home-assistant-main></home-assistant-main><slot></slot>`;   // the slot shows a phone example's page when it sits inside this element
+      root.innerHTML = `<home-assistant-main><slot></slot></home-assistant-main>`;   // the slots show a phone example's page when it sits inside this element
       const main = root.querySelector("home-assistant-main");
-      main.attachShadow({ mode: "open" }).innerHTML = `<ha-drawer></ha-drawer>`;
+      main.attachShadow({ mode: "open" }).innerHTML = `<ha-drawer></ha-drawer><slot></slot>`;
     }
   }
   customElements.define("home-assistant", HomeAssistant);

@@ -37,6 +37,8 @@ function ask(o: AskOptions): Promise<string | null> {
     root.adoptedStyleSheets = [sheet];
     const isText = o.value !== undefined;
     let answer: string | null = null;
+    /** The press started on the backdrop, so letting go there closes. Selecting text and letting go outside doesn't. */
+    let pressedOutside = false;
     const finish = (value: string | null) => {
       answer = value;
       dialog.close();
@@ -50,8 +52,9 @@ function ask(o: AskOptions): Promise<string | null> {
             resolve(answer);
           }}
           @keydown=${(e: KeyboardEvent) => e.stopPropagation()}
+          @pointerdown=${(e: PointerEvent) => (pressedOutside = e.target === dialog)}
           @click=${(e: MouseEvent) => {
-            if (e.target === dialog) finish(null);
+            if (e.target === dialog && pressedOutside) finish(null);
           }}
         >
           <form
