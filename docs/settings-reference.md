@@ -23,7 +23,7 @@ The phone and screen-edge settings are explained in [Phones and tablets](https:/
 | `position` | `left` | The screen edge the bar sits on: `left`, `right`, `top` or `bottom` |
 | `mobile_position` | `bottom` | Where the bar goes on phones, meaning screens narrower than `mobile_breakpoint`. Same four values as `position`; `none` keeps `position`; `hidden` shows no bar on phones (HA's own sidebar and header come back there) |
 | `mobile_size` | same as `size` | Bar thickness on phones, px |
-| `mobile_breakpoint` | `600` | The screen width, in px, below which the phone settings (`mobile_position`, `mobile_size`) apply. Portrait phones are about 360 to 430 wide, so 600 catches them. A phone turned sideways is often wider than 600; raise this to about 900 to keep the phone layout in landscape |
+| `mobile_breakpoint` | `600` | The screen width, in px, below which the phone settings (`mobile_position`, `mobile_size`) apply. Portrait phones are about 360 to 430 wide, so 600 catches them. A phone turned sideways is often wider than 600; raise this to about 1100 to keep the phone layout in landscape |
 | `hide_sidebar` | `false` | Hides Home Assistant's own sidebar, using its "always hidden" mode. Your previous sidebar setting is restored when you turn this off. The `menu` footer button still opens it |
 | `hide_header` | `false` | Hides the dashboard header (it comes back in edit mode) |
 | `reserve_space` | `false` | Top and bottom bars only. The Home Assistant page ends at the bar and no longer scrolls underneath it. Without it, the page is only padded clear of the bar at the very end of the scroll. |

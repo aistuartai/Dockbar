@@ -121,7 +121,7 @@ Everything is in a settings dialog with a live preview, or in YAML if you prefer
 - It follows your theme by default.
 - It has a switch (`switch.dockbar`) and can be disabled or enabled from **Settings → Devices & services** without a restart.
 
-> A check runs every night against Home Assistant's beta and development builds, so a change that breaks Dockbar shows up before the release does.
+> A check runs every night against Home Assistant's stable, beta and development builds, so most changes that break Dockbar show up before they reach you.
 
 ## Install
 
